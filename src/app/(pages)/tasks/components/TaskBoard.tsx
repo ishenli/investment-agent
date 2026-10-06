@@ -122,8 +122,11 @@ function DroppableColumn({
   const colors = columnColorMap[status];
 
   return (
-    <div className="flex flex-col">
-      <div className="flex items-center justify-between mb-3 px-1">
+    <div
+      ref={setNodeRef}
+      className={`flex flex-col rounded-lg border-2 transition-colors ${borderClass} bg-muted/30`}
+    >
+      <div className="flex items-center justify-between mb-2 px-3 pt-3">
         <div className="flex items-center gap-2">
           <span className={`w-2.5 h-2.5 rounded-full ${colors.indicator}`} />
           <h3 className={`text-sm font-semibold uppercase tracking-wide ${colors.header}`}>
@@ -135,10 +138,7 @@ function DroppableColumn({
         </span>
       </div>
 
-      <div
-        ref={setNodeRef}
-        className={`flex flex-col gap-2 min-h-[200px] rounded-lg p-2 border-2 transition-colors ${borderClass} bg-muted/30`}
-      >
+      <div className="flex flex-col gap-2 min-h-[200px] p-2">
         {tasks.length === 0 ? (
           <p className="text-xs text-muted-foreground text-center py-8">
             {t('board.emptyColumn')}

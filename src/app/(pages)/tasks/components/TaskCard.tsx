@@ -24,7 +24,7 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
 
   return (
     <Card
-      className="hover:shadow-md transition-shadow gap-2 py-2"
+      className="hover:shadow-md transition-shadow gap-2 py-2 select-none"
       onClick={() => onClick?.(task)}
     >
       <CardHeader className="pb-2">
