@@ -44,6 +44,7 @@ const ALLOWED_FRONTMATTER_KEYS = new Set([
   'author',
   'license',
   'tags',
+  'compatibility', // bundled investment analysis skills declare required_tools under this key
 ]);
 
 /**

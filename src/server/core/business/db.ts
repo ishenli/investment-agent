@@ -6,7 +6,7 @@
 import { DatabaseManager } from '@server/lib/DatabaseManager';
 import logger from '@server/base/logger';
 
-const VALID_TABLES = [
+export const VALID_TABLES = [
   'accounts',
   'account_funds',
   'user_selected_accounts',
