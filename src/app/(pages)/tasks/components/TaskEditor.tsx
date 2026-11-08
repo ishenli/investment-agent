@@ -20,13 +20,15 @@ import {
   SelectValue,
 } from '@renderer/components/ui/select';
 import { useTranslation } from 'react-i18next';
-import type {
-  Task,
-  TaskType,
-  TaskPriority,
-  TriggerDirection,
-  CreateTaskInput,
-  UpdateTaskInput,
+import {
+  VALID_STATUS_TRANSITIONS,
+  type Task,
+  type TaskStatus,
+  type TaskType,
+  type TaskPriority,
+  type TriggerDirection,
+  type CreateTaskInput,
+  type UpdateTaskInput,
 } from '@/types/task';
 
 type EditorMode = 'create' | 'view' | 'edit';
@@ -36,7 +38,7 @@ interface TaskEditorProps {
   onOpenChange: (open: boolean) => void;
   mode: EditorMode;
   task?: Task | null;
-  onSave: (data: CreateTaskInput | (UpdateTaskInput & { id: string })) => Promise<void>;
+  onSave: (data: CreateTaskInput | (UpdateTaskInput & { id: string })) => Promise<boolean>;
   onDelete?: (id: string) => Promise<void>;
 }
 
@@ -56,6 +58,7 @@ export function TaskEditor({ open, onOpenChange, mode, task, onSave, onDelete }:
   const [description, setDescription] = useState('');
   const [type, setType] = useState<TaskType>('one_time');
   const [priority, setPriority] = useState<TaskPriority>('medium');
+  const [status, setStatus] = useState<TaskStatus>(task?.status ?? 'pending');
   const [linkedSymbolsStr, setLinkedSymbolsStr] = useState('');
   const [triggerPrice, setTriggerPrice] = useState('');
   const [triggerDirection, setTriggerDirection] = useState<TriggerDirection>('above');
@@ -72,11 +75,13 @@ export function TaskEditor({ open, onOpenChange, mode, task, onSave, onDelete }:
       setTriggerPrice(task.triggerPrice != null ? String(task.triggerPrice) : '');
       setTriggerDirection(task.triggerDirection ?? 'above');
       setDueDate(task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : '');
+      setStatus(task.status);
     } else {
       setTitle('');
       setDescription('');
       setType('one_time');
       setPriority('medium');
+      setStatus('pending');
       setLinkedSymbolsStr('');
       setTriggerPrice('');
       setTriggerDirection('above');
@@ -86,6 +91,16 @@ export function TaskEditor({ open, onOpenChange, mode, task, onSave, onDelete }:
 
   const isReadOnly = currentMode === 'view';
   const isPriceTrigger = type === 'price_trigger';
+
+  // 状态即时保存：详情模式下直接改状态，走 onSave（PUT）落库
+  const handleStatusChange = async (value: string) => {
+    if (!task || value === task.status) return;
+    const next = value as TaskStatus;
+    const prev = status;
+    setStatus(next); // 乐观更新
+    const ok = await onSave({ id: task.id, status: next });
+    if (!ok) setStatus(prev); // 失败回滚
+  };
 
   const handleSubmit = async () => {
     if (!title.trim()) return;
@@ -155,6 +170,25 @@ export function TaskEditor({ open, onOpenChange, mode, task, onSave, onDelete }:
         </DialogHeader>
 
         <div className="space-y-4 py-2">
+          {/* Status - 详情模式下可即时修改状态 */}
+          {currentMode === 'view' && task && (
+            <div className="space-y-2">
+              <Label>{t('fields.status')}</Label>
+              <Select value={status} onValueChange={handleStatusChange}>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[task.status, ...VALID_STATUS_TRANSITIONS[task.status]].map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`status.${s}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           {/* Title */}
           <div className="space-y-2">
             <Label htmlFor="task-title">{t('fields.title')} *</Label>

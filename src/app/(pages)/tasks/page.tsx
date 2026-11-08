@@ -142,7 +142,7 @@ export default function TasksPage() {
     setEditorOpen(true);
   };
 
-  const handleSave = async (data: CreateTaskInput | (UpdateTaskInput & { id: string })) => {
+  const handleSave = async (data: CreateTaskInput | (UpdateTaskInput & { id: string })): Promise<boolean> => {
     try {
       if ('id' in data) {
         // Update
@@ -155,7 +155,7 @@ export default function TasksPage() {
         const result = await res.json();
         if (!result.success) {
           showMessage('error', result.message ?? t('messages.updateError'));
-          return;
+          return false;
         }
         showMessage('success', t('messages.updateSuccess'));
       } else {
@@ -168,13 +168,15 @@ export default function TasksPage() {
         const result = await res.json();
         if (!result.success) {
           showMessage('error', result.message ?? t('messages.createError'));
-          return;
+          return false;
         }
         showMessage('success', t('messages.createSuccess'));
       }
       await fetchAllData();
+      return true;
     } catch {
       showMessage('error', t('messages.networkError'));
+      return false;
     }
   };
 
