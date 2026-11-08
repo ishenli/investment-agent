@@ -247,7 +247,9 @@ export default function TasksPage() {
   const hasListTasks = listData.length > 0;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-4">
+    // ponytail: 显式高度而非 h-full —— Radix ScrollArea Viewport 内部是 display:table 的
+    // auto 高度包裹层，百分比高度无法穿透；高度须与 (pages)/layout.tsx 的 ScrollArea 保持一致
+    <div className="flex h-[calc(100vh-90px)] min-h-0 flex-col gap-6 overflow-hidden p-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -264,14 +266,14 @@ export default function TasksPage() {
       )}
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex w-full min-h-0 flex-1 flex-col">
         <TabsList className="grid w-full grid-cols-2 max-w-[300px]">
           <TabsTrigger value="board">{t('tabs.board')}</TabsTrigger>
           <TabsTrigger value="list">{t('tabs.list')}</TabsTrigger>
         </TabsList>
 
         {/* Board View */}
-        <TabsContent value="board" forceMount className="mt-4 data-[state=inactive]:hidden">
+        <TabsContent value="board" forceMount className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden">
           {loading ? (
             <div className="flex justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -294,7 +296,7 @@ export default function TasksPage() {
         </TabsContent>
 
         {/* List View */}
-        <TabsContent value="list" forceMount className="mt-4 space-y-4 data-[state=inactive]:hidden">
+        <TabsContent value="list" forceMount className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto data-[state=inactive]:hidden">
           <TaskFilters
             search={search}
             onSearchChange={setSearch}

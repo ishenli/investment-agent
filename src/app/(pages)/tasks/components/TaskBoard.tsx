@@ -14,6 +14,7 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { TaskCard } from './TaskCard';
+import { ScrollArea } from '@renderer/components/ui/scroll-area';
 import type { Task, TaskStatus, TasksByStatusResponse } from '@/types/task';
 
 type BoardColumnStatus = keyof TasksByStatusResponse;
@@ -124,7 +125,7 @@ function DroppableColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex flex-col rounded-lg border-2 transition-colors ${borderClass} bg-muted/30`}
+      className={`flex h-full min-h-0 flex-col rounded-lg border-2 transition-colors ${borderClass} bg-muted/30`}
     >
       <div className="flex items-center justify-between mb-2 px-3 pt-3">
         <div className="flex items-center gap-2">
@@ -138,15 +139,15 @@ function DroppableColumn({
         </span>
       </div>
 
-      <div className="flex flex-col gap-2 min-h-[200px] p-2">
+      <ScrollArea className="min-h-0 flex-1 pr-1">
         {tasks.length === 0 ? (
           <p className="text-xs text-muted-foreground text-center py-8">
             {t('board.emptyColumn')}
           </p>
         ) : (
-          children
+          <div className="flex flex-col gap-2 p-2">{children}</div>
         )}
-      </div>
+      </ScrollArea>
     </div>
   );
 }
@@ -180,7 +181,7 @@ export function TaskBoard({ grouped, onTaskClick, onStatusChange }: TaskBoardPro
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid h-full min-h-0 auto-rows-fr grid-cols-1 overflow-hidden md:grid-cols-2 md:grid-rows-2 lg:grid-cols-4 lg:grid-rows-1 gap-4">
         {BOARD_COLUMNS.map((status) => {
           const tasks = grouped[status] ?? [];
           return (
